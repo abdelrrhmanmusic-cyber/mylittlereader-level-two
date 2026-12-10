@@ -164,6 +164,13 @@ h2.sh small{font-weight:700;color:#8b7f94;font-size:14px}
 .sent2,.sent{color:var(--ink)}
 .ltitle h1 span{color:#fff}
 .ph{width:96px;height:96px;border-radius:20px;background:var(--cs);border:2px dashed var(--cm)}.wq .wpic .ph{width:130px;height:130px}.spic .ph{width:100px;height:100px}.pair{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}.pair .card{width:112px;min-height:150px}.pair .plus{font-weight:900;font-size:26px;color:var(--c);font-family:Nunito}.cmph{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-weight:900;font-size:24px;text-align:center;margin-bottom:8px;color:var(--c);font-family:Nunito}.cmpr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.cmpr .tk{font-size:26px;padding:10px 6px}
+
+/* pattern sound circles - Level 1 style */
+.bigs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.letter2{width:110px;height:110px;border-radius:50%;border:5px solid var(--c);background:#fff;font-size:46px;font-weight:900;color:var(--c);display:grid;place-items:center;line-height:1;font-family:'Nunito','Cairo',system-ui,sans-serif;transition:transform .15s,background .15s;padding-bottom:6px;cursor:pointer}
+.letter2.small{font-size:32px}
+.letter2.playing{background:var(--cs);transform:scale(.95)}
+.bigs+.hint.ar{font-family:'Cairo',system-ui,sans-serif;font-size:16px;color:#8b7f94}
 </style>
 </head>
 <body>
@@ -192,6 +199,13 @@ function hl(w,pats,vow){if(vow){const m=w.match(new RegExp('^(.*)('+vow+')([^aei
 const lab=s=>s.split(' /')[0];
 const gpats=r=>r.replace(/_/g,'').split(' - ').map(x=>x.replace(/-/g,'')).filter(Boolean);
 const pic=w=>IMG[w]?`<img src="${IMG[w]}" alt="${w}">`:'<div class="ph"></div>';
+Object.assign(AUD,{"=ay":"sounds/patterns/ay.mp3","=ai":"sounds/patterns/ai.mp3","=ee":"sounds/patterns/ee.mp3","=ea":"sounds/patterns/ea.mp3","=igh":"sounds/patterns/igh.mp3","=ie":"sounds/patterns/ie.mp3","=y":"sounds/patterns/y.mp3","=oa":"sounds/patterns/oa.mp3","=ow":"sounds/patterns/ow.mp3","=ue":"sounds/patterns/ue.mp3","=ew":"sounds/patterns/ew.mp3","=oo":"sounds/patterns/oo.mp3","=ui":"sounds/patterns/ui.mp3","~a":"sounds/vowels/sound_a.mp3","~e":"sounds/vowels/sound_e.mp3","~i":"sounds/vowels/sound_i.mp3","~o":"sounds/vowels/sound_o.mp3","~u":"sounds/vowels/sound_u.mp3",});
+const LONGV={a:'ay',e:'ee',i:'igh',o:'oa',u:'ue'};
+function patSet(pat){
+ const parts=pat.split(' - ');
+ if(parts.length===2&&parts[1]==='e'&&parts[0].length===1&&LONGV[parts[0]])return {magic:parts[0]};
+ return {items:parts.map(p=>[p,p.replace(/[^a-z]/g,'')]).filter(x=>AUD['='+x[1]])};
+}
 const cache={};let cur=null,curEl=null,onStop=null;
 function get(n){return cache[n]||(cache[n]=new Audio(AUD[n]))}
 function stopAll(){if(onStop){onStop();onStop=null}if(cur){cur.pause();cur.currentTime=0}if(curEl)curEl.classList.remove('playing');cur=null;curEl=null}
@@ -238,10 +252,14 @@ function cardsFor(words,pats,box,vow){words.forEach(w=>{const b=document.createE
  b.innerHTML=`<div class="pic">${pic(w)}</div>`+`<div class="wd">${hl(w,pats,vow)}</div>`;b.onclick=()=>play(w,b);box.appendChild(b)})}
 function explain(){
  const c=$('#content');let k=0,html='';
- if(CL.pairs.length)html+=`<section><h2 class="sh"><span class="n">${++k}</span>Short + e = Long</h2><div id="prs"></div></section>`;
+ const _ps=patSet(CL.pat);
+ if(_ps.magic){const v=_ps.magic,L=LONGV[v];html+=`<section><h2 class="sh"><span class="n">${++k}</span>The sound of ${v} and ${v}-e</h2><div class="bigs"><button class="letter2" data-k="~${v}" aria-label="Play the short sound of ${v}">${v}</button><button class="letter2 small" data-k="=${L}" aria-label="Play the long sound of ${v}-e">${v}-e</button></div><p class="hint ar" dir="rtl">عند إضافة e السحرية لـ ${v}</p></section>`;}
+ else if(_ps.items.length)html+=`<section><h2 class="sh"><span class="n">${++k}</span>The sound of ${CL.pat}</h2><div class="bigs">${_ps.items.map(([p,kk])=>`<button class="letter2${kk.length>2?' small':''}" data-k="=${kk}" aria-label="Play the sound of ${p}">${p}</button>`).join('')}</div><p class="hint">Tap to hear the sound</p></section>`;
+if(CL.pairs.length)html+=`<section><h2 class="sh"><span class="n">${++k}</span>Short + e = Long</h2><div id="prs"></div></section>`;
  html+=`<section><h2 class="sh"><span class="n">${++k}</span>Let's Read: ${CL.pat}</h2><div id="fams"></div></section>`;
  if(CL.cmp)html+=`<section><h2 class="sh"><span class="n">${++k}</span>${CL.cmp[0]} / ${CL.cmp[1]}</h2><div id="cmp"></div></section>`;
  c.innerHTML=html;
+ document.querySelectorAll('.letter2').forEach(b=>b.onclick=()=>play(b.dataset.k,b));
  const mk=(w,box,v)=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<div class="pic">${pic(w)}</div><div class="wd">${hl(w,gpats(CL.pat),v)}</div>`;b.onclick=()=>play(w,b);box.appendChild(b)};
  const pr=$('#prs');if(pr)CL.pairs.forEach(([a,b])=>{const d=document.createElement('div');d.className='pair';mk(a,d,'');const p=document.createElement('span');p.className='plus';p.textContent='+ e';d.appendChild(p);mk(b,d,CL.vow);pr.appendChild(d)});
  const fe=$('#fams');
