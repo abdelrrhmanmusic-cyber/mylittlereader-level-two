@@ -167,8 +167,8 @@ h2.sh small{font-weight:700;color:#8b7f94;font-size:14px}
 
 /* pattern sound circles - Level 1 style */
 .bigs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.letter2{width:110px;height:110px;border-radius:50%;border:5px solid var(--c);background:#fff;font-size:46px;font-weight:900;color:var(--c);display:grid;place-items:center;line-height:1;font-family:'Nunito','Cairo',system-ui,sans-serif;transition:transform .15s,background .15s;padding-bottom:6px;cursor:pointer}
-.letter2.small{font-size:32px}
+.letter2{width:110px;height:110px;border-radius:50%;border:5px solid var(--c);background:#fff;font-size:42px;font-weight:900;color:var(--c);display:grid;place-items:center;line-height:1;font-family:'Nunito','Cairo',system-ui,sans-serif;transition:transform .15s,background .15s;padding-bottom:6px;cursor:pointer}
+.letter2.small{font-size:42px}
 .letter2.playing{background:var(--cs);transform:scale(.95)}
 .bigs+.hint.ar{font-family:'Cairo',system-ui,sans-serif;font-size:16px;color:#8b7f94}
 </style>
@@ -199,7 +199,7 @@ function hl(w,pats,vow){if(vow){const m=w.match(new RegExp('^(.*)('+vow+')([^aei
 const lab=s=>s.split(' /')[0];
 const gpats=r=>r.replace(/_/g,'').split(' - ').map(x=>x.replace(/-/g,'')).filter(Boolean);
 const pic=w=>IMG[w]?`<img src="${IMG[w]}" alt="${w}">`:'<div class="ph"></div>';
-Object.assign(AUD,{"=ay":"sounds/patterns/ay.mp3","=ai":"sounds/patterns/ai.mp3","=ee":"sounds/patterns/ee.mp3","=ea":"sounds/patterns/ea.mp3","=igh":"sounds/patterns/igh.mp3","=ie":"sounds/patterns/ie.mp3","=y":"sounds/patterns/y.mp3","=oa":"sounds/patterns/oa.mp3","=ow":"sounds/patterns/ow.mp3","=ue":"sounds/patterns/ue.mp3","=ew":"sounds/patterns/ew.mp3","=oo":"sounds/patterns/oo.mp3","=ui":"sounds/patterns/ui.mp3","~a":"sounds/vowels/sound_a.mp3","~e":"sounds/vowels/sound_e.mp3","~i":"sounds/vowels/sound_i.mp3","~o":"sounds/vowels/sound_o.mp3","~u":"sounds/vowels/sound_u.mp3",});
+Object.assign(AUD,{"=ay":"sounds/patterns/ay.mp3","=ai":"sounds/patterns/ai.mp3","=ee":"sounds/patterns/ee.mp3","=ea":"sounds/patterns/ea.mp3","=igh":"sounds/patterns/igh.mp3","=ie":"sounds/patterns/ie.mp3","=y":"sounds/patterns/y.mp3","=oa":"sounds/patterns/oa.mp3","=ow":"sounds/patterns/ow.mp3","=ue":"sounds/patterns/ue.mp3","=ew":"sounds/patterns/ew.mp3","=oo":"sounds/patterns/oo.mp3","=ui":"sounds/patterns/ui.mp3","~a":"sounds/patterns/short_a.mp3","~e":"sounds/patterns/short_e.mp3","~i":"sounds/patterns/short_i.mp3","~o":"sounds/patterns/short_o.mp3","~u":"sounds/patterns/short_u.mp3",});
 const LONGV={a:'ay',e:'ee',i:'igh',o:'oa',u:'ue'};
 function patSet(pat){
  const parts=pat.split(' - ');
@@ -209,7 +209,7 @@ function patSet(pat){
 const cache={};let cur=null,curEl=null,onStop=null;
 function get(n){return cache[n]||(cache[n]=new Audio(AUD[n]))}
 function stopAll(){if(onStop){onStop();onStop=null}if(cur){cur.pause();cur.currentTime=0}if(curEl)curEl.classList.remove('playing');cur=null;curEl=null}
-function play(n,el){stopAll();if(!AUD[n]){toast('الصوت ده لسه مش متاح');return}const a=get(n);cur=a;curEl=el||null;if(el)el.classList.add('playing');a.currentTime=0;
+function play(n,el){stopAll();if(!AUD[n]){toast('الصوت ده لسه مش متاح');return}const a=get(n);cur=a;curEl=el||null;if(el)el.classList.add('playing');a.currentTime=0;a.onerror=()=>{if(el)el.classList.remove('playing');toast('الصوت مش موجود: '+AUD[n])};
  a.onended=()=>{if(el)el.classList.remove('playing')};a.play().catch(()=>{if(el)el.classList.remove('playing')});return a}
 let ctx;function tone(seq){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();let t=ctx.currentTime;
  seq.forEach(([f,d,type])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.02);t+=d*0.9})}catch(e){}}
@@ -253,8 +253,8 @@ function cardsFor(words,pats,box,vow){words.forEach(w=>{const b=document.createE
 function explain(){
  const c=$('#content');let k=0,html='';
  const _ps=patSet(CL.pat);
- if(_ps.magic){const v=_ps.magic,L=LONGV[v];html+=`<section><h2 class="sh"><span class="n">${++k}</span>The sound of ${v} and ${v}-e</h2><div class="bigs"><button class="letter2" data-k="~${v}" aria-label="Play the short sound of ${v}">${v}</button><button class="letter2 small" data-k="=${L}" aria-label="Play the long sound of ${v}-e">${v}-e</button></div><p class="hint ar" dir="rtl">عند إضافة e السحرية لـ ${v}</p></section>`;}
- else if(_ps.items.length)html+=`<section><h2 class="sh"><span class="n">${++k}</span>The sound of ${CL.pat}</h2><div class="bigs">${_ps.items.map(([p,kk])=>`<button class="letter2${kk.length>2?' small':''}" data-k="=${kk}" aria-label="Play the sound of ${p}">${p}</button>`).join('')}</div><p class="hint">Tap to hear the sound</p></section>`;
+ if(_ps.magic){const v=_ps.magic,L=LONGV[v];html+=`<section><h2 class="sh"><span class="n">${++k}</span>The sound of ${v} and ${v}-e</h2><div class="bigs"><button class="letter2" data-k="~${v}" aria-label="Play the short sound of ${v}">${v}</button><button class="letter2" data-k="=${L}" aria-label="Play the long sound of ${v}-e">${v}-e</button></div><p class="hint ar" dir="rtl">عند إضافة e السحرية لـ ${v}</p></section>`;}
+ else if(_ps.items.length)html+=`<section><h2 class="sh"><span class="n">${++k}</span>The sound of ${CL.pat}</h2><div class="bigs">${_ps.items.map(([p,kk])=>`<button class="letter2" data-k="=${kk}" aria-label="Play the sound of ${p}">${p}</button>`).join('')}</div><p class="hint">Tap to hear the sound</p></section>`;
 if(CL.pairs.length)html+=`<section><h2 class="sh"><span class="n">${++k}</span>Short + e = Long</h2><div id="prs"></div></section>`;
  html+=`<section><h2 class="sh"><span class="n">${++k}</span>Let's Read: ${CL.pat}</h2><div id="fams"></div></section>`;
  if(CL.cmp)html+=`<section><h2 class="sh"><span class="n">${++k}</span>${CL.cmp[0]} / ${CL.cmp[1]}</h2><div id="cmp"></div></section>`;
